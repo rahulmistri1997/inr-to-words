@@ -3,45 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Indian Rupee Converter</title>
-    <!-- Tailwind CSS for rapid, beautiful styling -->
+    <title>Universal Currency Formatter</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f0f4f8;
-            /* Subtle pattern */
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
             background-size: 24px 24px;
         }
         
-        /* Smooth transitions */
         .transition-all {
             transition-property: all;
             transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-            transition-duration: 200ms;
+            transition-duration: 250ms;
         }
 
-        /* Custom scrollbar for result area if it gets too long */
         .result-scroll::-webkit-scrollbar {
-            width: 6px;
+            width: 4px;
         }
         .result-scroll::-webkit-scrollbar-track {
-            background: #f1f5f9; 
+            background: transparent; 
         }
         .result-scroll::-webkit-scrollbar-thumb {
             background: #cbd5e1; 
-            border-radius: 3px;
-        }
-        .result-scroll::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8; 
+            border-radius: 10px;
         }
 
-        /* Input styling to prevent zoom on iOS */
         input[type="number"] {
-            font-size: 16px; 
+            font-size: 18px; 
             -moz-appearance: textfield;
         }
         input::-webkit-outer-spin-button,
@@ -49,247 +42,309 @@
             -webkit-appearance: none;
             margin: 0;
         }
+
+        .custom-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 text-slate-800">
 
-    <!-- Main Card -->
-    <div class="w-full max-w-lg bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] overflow-hidden border border-slate-100">
+    <!-- Main Container -->
+    <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
         
-        <!-- Header -->
-        <div class="bg-indigo-600 p-8 text-white relative overflow-hidden">
-            <!-- decorative circle -->
-            <div class="absolute -top-10 -right-10 w-32 h-32 bg-indigo-500 rounded-full opacity-50 blur-2xl"></div>
-            <div class="absolute bottom-0 left-0 w-24 h-24 bg-indigo-400 rounded-full opacity-30 blur-xl"></div>
+        <!-- Animated Header -->
+        <div id="headerBg" class="bg-indigo-600 p-8 text-white relative overflow-hidden transition-all duration-500">
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-black/10 rounded-full blur-2xl"></div>
             
             <div class="relative z-10">
-                <div class="flex items-center gap-3 mb-2">
-                    <!-- Rupee Icon SVG -->
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 8h6m-5 0a3 3 0 110 6H9l3 3m-3-6h6m6 1a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <h1 class="text-2xl font-bold tracking-tight">Rupee Formatter</h1>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+                            <svg id="headerIcon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h1 class="text-2xl font-bold tracking-tight" id="mainTitle">Currency Formatter</h1>
+                    </div>
                 </div>
-                <p class="text-indigo-100 text-sm opacity-90">Convert numbers to Indian currency text format instantly.</p>
+                <p class="mt-3 text-indigo-100 text-sm opacity-80" id="subTitle">Switch between Indian and International systems.</p>
             </div>
         </div>
 
+        <!-- System Selector Toggle -->
+        <div class="flex p-1 bg-slate-100 mx-8 mt-6 rounded-xl border border-slate-200">
+            <button onclick="setSystem('INR')" id="btnINR" class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all bg-white shadow-sm text-indigo-600">
+                Indian (Lakh/Crore)
+            </button>
+            <button onclick="setSystem('USD')" id="btnUSD" class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-700">
+                International (Mil/Bil)
+            </button>
+        </div>
+
         <!-- Body -->
-        <div class="p-6 md:p-8 space-y-6">
+        <div class="p-8 space-y-6">
             
             <!-- Input Section -->
             <div class="space-y-2">
-                <label for="amount" class="block text-sm font-semibold text-slate-600 uppercase tracking-wide">Enter Amount</label>
+                <label for="amount" class="block text-xs font-bold text-slate-400 uppercase tracking-widest">Enter Numerical Value</label>
                 <div class="relative group">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <span class="text-slate-400 font-bold text-lg">₹</span>
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <span id="currencySymbol" class="text-slate-400 font-bold text-xl transition-all">₹</span>
                     </div>
                     <input 
                         type="number" 
                         id="amount" 
-                        placeholder="e.g. 12500" 
-                        class="block w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-lg font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-400"
+                        placeholder="0.00" 
+                        class="block w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-xl font-semibold text-slate-800 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all placeholder:text-slate-300"
                         oninput="handleInput()"
                     >
                 </div>
             </div>
 
-            <!-- Result Section -->
-            <div class="space-y-2">
-                <div class="flex justify-between items-end">
-                    <label class="block text-sm font-semibold text-slate-600 uppercase tracking-wide">Formatted Result</label>
-                    <span id="charCount" class="text-xs text-slate-400 font-medium">0 chars</span>
-                </div>
-                
-                <div class="relative">
-                    <div id="resultBox" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 min-h-[120px] flex items-center justify-center text-center transition-all group hover:border-indigo-200">
-                        <p id="placeholderText" class="text-slate-400 italic text-sm">
-                            Type a number above to see the result here...
-                        </p>
-                        <p id="resultText" class="hidden text-slate-700 font-medium text-lg leading-relaxed result-scroll max-h-40 overflow-y-auto w-full break-words">
-                            <!-- Result goes here -->
-                        </p>
+            <!-- Result Cards -->
+            <div class="grid grid-cols-1 gap-4">
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold text-slate-400 uppercase tracking-widest">In Words</label>
+                        <span id="charCount" class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">0 characters</span>
                     </div>
-
-                    <!-- Hidden textarea for copying -->
-                    <textarea id="hiddenCopyArea" class="absolute opacity-0 w-0 h-0"></textarea>
+                    
+                    <div id="resultBox" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-5 min-h-[140px] flex flex-col items-center justify-center text-center transition-all group hover:border-indigo-300 hover:bg-white custom-shadow">
+                        <div id="placeholderView" class="text-slate-400 space-y-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto opacity-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <p class="italic text-sm">Enter an amount to see the conversion...</p>
+                        </div>
+                        
+                        <div id="resultView" class="hidden w-full space-y-3">
+                            <p id="resultText" class="text-slate-800 font-bold text-lg leading-snug result-scroll max-h-32 overflow-y-auto w-full break-words"></p>
+                            <div class="h-px bg-slate-100 w-1/2 mx-auto"></div>
+                            <p id="formattedNum" class="text-indigo-600 font-mono text-sm tracking-wider"></p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex gap-3 pt-2">
+            <div class="flex gap-3">
                 <button 
                     onclick="copyToClipboard()" 
                     id="copyBtn"
-                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-indigo-200 active:transform active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="flex-[2] bg-slate-900 hover:bg-black text-white font-bold py-4 px-6 rounded-2xl shadow-xl shadow-slate-200 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-30 disabled:cursor-not-allowed disabled:grayscale"
                     disabled
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                     </svg>
-                    <span>Copy Text</span>
+                    <span>Copy Result</span>
                 </button>
                 
                 <button 
                     onclick="clearInput()" 
-                    class="px-4 py-3 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all border border-transparent hover:border-red-100 font-medium"
-                    aria-label="Clear"
+                    class="flex-1 px-6 py-4 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-2xl transition-all border border-slate-100 hover:border-red-100 font-bold text-sm"
                 >
-                    Clear
+                    Reset
                 </button>
             </div>
         </div>
         
         <!-- Footer -->
-        <div class="bg-slate-50 px-8 py-4 border-t border-slate-100 text-center">
-            <p class="text-xs text-slate-400">Secure Client-Side Calculation • No Data Sent to Server</p>
+        <div class="bg-slate-50 px-8 py-4 border-t border-slate-100 flex justify-between items-center">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">Offline Calculator</span>
+            <div class="flex gap-2">
+                <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-tight">Ready</span>
+            </div>
         </div>
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 transition-all duration-300 opacity-0 translate-y-10 pointer-events-none z-50">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-        </svg>
-        <span class="font-medium text-sm">Copied to clipboard!</span>
+    <div id="toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transition-all duration-500 opacity-0 -translate-y-10 pointer-events-none z-50">
+        <div class="bg-green-500 rounded-full p-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+        </div>
+        <span class="font-bold text-xs uppercase tracking-widest">Text Copied</span>
     </div>
 
     <script>
-        // --- LOGIC SECTION ---
+        // --- LOGIC CONFIGURATION ---
+        let currentSystem = 'INR'; // Default
 
-        /**
-         * Core conversion logic (User Provided)
-         */
-        function INR(input) {
-            // 1. Handle Invalid Input
-            if (input === "" || isNaN(input)) return "";
-            
-            // 2. Separate Integer and Decimal (Paise)
-            const amount = Number(input);
-            const integerPart = Math.floor(amount);
-            const decimalPart = Math.round((amount - integerPart) * 100);
-            
-            // 3. Convert Integer to Words
-            let words = convertToWords(integerPart);
-            
-            // 4. Append Currency Name
-            if (words) {
-                words += " Rupees";
+        const configs = {
+            INR: {
+                symbol: '₹',
+                title: 'Rupee Formatter',
+                color: 'bg-indigo-600',
+                btnColor: 'text-indigo-600',
+                locale: 'en-IN',
+                unitLarge: 'Rupees',
+                unitSmall: 'Paise'
+            },
+            USD: {
+                symbol: '$',
+                title: 'Dollar Formatter',
+                color: 'bg-emerald-600',
+                btnColor: 'text-emerald-600',
+                locale: 'en-US',
+                unitLarge: 'Dollars',
+                unitSmall: 'Cents'
             }
+        };
+
+        const ones = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+        const teens = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+        const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+        function setSystem(sys) {
+            currentSystem = sys;
+            const config = configs[sys];
             
-            // 5. Handle Paise
-            if (decimalPart > 0) {
-                const paiseWords = convertToWords(decimalPart);
-                // Add 'and' if there are rupees, otherwise just start with paise
-                words += (words ? " and " : "") + paiseWords + " Paise";
+            // UI Updates
+            document.getElementById('headerBg').className = `${config.color} p-8 text-white relative overflow-hidden transition-all duration-500`;
+            document.getElementById('mainTitle').innerText = config.title;
+            document.getElementById('currencySymbol').innerText = config.symbol;
+            
+            // Toggle Buttons
+            const btnINR = document.getElementById('btnINR');
+            const btnUSD = document.getElementById('btnUSD');
+            
+            if(sys === 'INR') {
+                btnINR.className = "flex-1 py-2 text-sm font-semibold rounded-lg transition-all bg-white shadow-sm text-indigo-600";
+                btnUSD.className = "flex-1 py-2 text-sm font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-700";
             } else {
-                words += " Only";
+                btnUSD.className = "flex-1 py-2 text-sm font-semibold rounded-lg transition-all bg-white shadow-sm text-emerald-600";
+                btnINR.className = "flex-1 py-2 text-sm font-semibold rounded-lg transition-all text-slate-500 hover:text-slate-700";
             }
-            
-            // 6. Capitalize First Letter of Each Word (Title Case)
-            words = words.replace(/\b\w/g, l => l.toUpperCase());
 
-            // 7. Create Formatted Number with Commas using Intl (Standard Indian Format)
-            const formattedNumber = new Intl.NumberFormat('en-IN', {
-                minimumFractionDigits: decimalPart > 0 ? 2 : 0,
-                maximumFractionDigits: 2
-            }).format(amount);
-
-            // 8. Return Final String with Brackets
-            return `${words} (${formattedNumber})`;
+            handleInput();
         }
 
-        /**
-         * Helper function to handle the logic of Indian Numbering System
-         */
-        function convertToWords(num) {
+        // --- CORE CONVERSION ENGINES ---
+
+        function convertToWordsInternational(num) {
+            if (num === 0) return "";
+            if (num < 10) return ones[num];
+            if (num < 20) return teens[num - 10];
+            if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? " " + ones[num % 10] : "");
+            if (num < 1000) return ones[Math.floor(num / 100)] + " hundred" + (num % 100 !== 0 ? " and " + convertToWordsInternational(num % 100) : "");
+            
+            const scales = ["", "thousand", "million", "billion", "trillion"];
+            let res = "";
+            let scaleIdx = 0;
+            
+            let tempNum = num;
+            while (tempNum > 0) {
+                let chunk = tempNum % 1000;
+                if (chunk > 0) {
+                    let chunkWords = convertToWordsInternational(chunk);
+                    res = chunkWords + (scales[scaleIdx] ? " " + scales[scaleIdx] : "") + (res ? ", " + res : "");
+                }
+                tempNum = Math.floor(tempNum / 1000);
+                scaleIdx++;
+            }
+            return res.trim();
+        }
+
+        function convertToWordsIndian(num) {
             if (num === 0) return "";
             
-            const ones = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-            const teens = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
-            const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-
             let parts = [];
 
             // Crores
             const crores = Math.floor(num / 10000000);
-            if (crores > 0) {
-                parts.push(convertToWords(crores) + " crore"); 
-            }
+            if (crores > 0) parts.push(convertToWordsInternational(crores) + " crore"); 
             
             // Lakhs
             const lakhs = Math.floor((num % 10000000) / 100000);
-            if (lakhs > 0) {
-                parts.push(ones[lakhs] || (teens[lakhs - 10] || `${tens[Math.floor(lakhs / 10)]} ${ones[lakhs % 10]}`) + " lakh");
-            }
+            if (lakhs > 0) parts.push(convertToWordsInternational(lakhs) + " lakh");
 
             // Thousands
             const thousands = Math.floor((num % 100000) / 1000);
-            if (thousands > 0) {
-                let tWords = "";
-                if (thousands < 10) tWords = ones[thousands];
-                else if (thousands < 20) tWords = teens[thousands - 10];
-                else tWords = `${tens[Math.floor(thousands / 10)]} ${ones[thousands % 10]}`;
-                parts.push(tWords + " thousand");
-            }
+            if (thousands > 0) parts.push(convertToWordsInternational(thousands) + " thousand");
 
             // Hundreds
             const hundreds = Math.floor((num % 1000) / 100);
-            if (hundreds > 0) {
-                parts.push(ones[hundreds] + " hundred");
-            }
+            if (hundreds > 0) parts.push(ones[hundreds] + " hundred");
 
-            // Tens & Units
+            // Remainder
             const remainder = num % 100;
             if (remainder > 0) {
-                let rWords = "";
-                if (remainder < 10) rWords = ones[remainder];
-                else if (remainder < 20) rWords = teens[remainder - 10];
-                else rWords = `${tens[Math.floor(remainder / 10)]} ${ones[remainder % 10]}`;
-                
-                // Add "and" before the last part if there are bigger units preceding it
-                if (parts.length > 0) {
-                    parts.push("and " + rWords);
-                } else {
-                    parts.push(rWords);
-                }
+                let rWords = convertToWordsInternational(remainder);
+                if (parts.length > 0) parts.push("and " + rWords);
+                else parts.push(rWords);
             }
 
             return parts.join(", ").replace(", and", " and").trim();
         }
 
-        // --- UI INTERACTION SECTION ---
+        function formatCurrency(input) {
+            if (input === "" || isNaN(input)) return null;
+            
+            const config = configs[currentSystem];
+            const amount = Number(input);
+            const integerPart = Math.floor(amount);
+            const decimalPart = Math.round((amount - integerPart) * 100);
+            
+            let wordGenerator = currentSystem === 'INR' ? convertToWordsIndian : convertToWordsInternational;
+            let words = wordGenerator(integerPart);
+            
+            if (words) {
+                words += " " + config.unitLarge;
+            } else if (integerPart === 0 && decimalPart === 0) {
+                words = "Zero " + config.unitLarge;
+            }
+            
+            if (decimalPart > 0) {
+                const decimalWords = convertToWordsInternational(decimalPart);
+                words += (words ? " and " : "") + decimalWords + " " + config.unitSmall;
+            } else if (integerPart > 0) {
+                words += " Only";
+            }
+            
+            // Title Case
+            words = words.replace(/\b\w/g, l => l.toUpperCase());
+
+            // Number formatting
+            const formatted = new Intl.NumberFormat(config.locale, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+
+            return { words, formatted: `${config.symbol} ${formatted}` };
+        }
+
+        // --- UI HANDLERS ---
 
         const amountInput = document.getElementById('amount');
         const resultText = document.getElementById('resultText');
-        const placeholderText = document.getElementById('placeholderText');
+        const formattedNum = document.getElementById('formattedNum');
+        const resultView = document.getElementById('resultView');
+        const placeholderView = document.getElementById('placeholderView');
         const copyBtn = document.getElementById('copyBtn');
         const charCount = document.getElementById('charCount');
 
         function handleInput() {
             const val = amountInput.value;
+            const result = formatCurrency(val);
             
-            if (val && !isNaN(val)) {
-                // Calculate
-                const result = INR(val);
+            if (result) {
+                resultText.innerText = result.words;
+                formattedNum.innerText = result.formatted;
                 
-                // Update UI
-                resultText.innerText = result;
-                resultText.classList.remove('hidden');
-                placeholderText.classList.add('hidden');
-                
-                // Enable Copy Button
+                resultView.classList.remove('hidden');
+                placeholderView.classList.add('hidden');
                 copyBtn.disabled = false;
-                
-                // Update Char Count
-                charCount.innerText = `${result.length} chars`;
-                
+                charCount.innerText = `${result.words.length} characters`;
             } else {
-                // Reset UI if empty
-                resultText.classList.add('hidden');
-                placeholderText.classList.remove('hidden');
+                resultView.classList.add('hidden');
+                placeholderView.classList.remove('hidden');
                 copyBtn.disabled = true;
-                charCount.innerText = `0 chars`;
+                charCount.innerText = `0 characters`;
             }
         }
 
@@ -300,34 +355,22 @@
         }
 
         function copyToClipboard() {
-            const textToCopy = resultText.innerText;
-            if (!textToCopy) return;
-
-            // Create a temporary textarea element (Reliable method for older browsers and iframes)
+            const text = `${resultText.innerText} (${formattedNum.innerText})`;
             const textarea = document.createElement('textarea');
-            textarea.value = textToCopy;
-            textarea.setAttribute('readonly', '');
-            textarea.style.position = 'absolute';
-            textarea.style.left = '-9999px';
+            textarea.value = text;
             document.body.appendChild(textarea);
-            
-            // Select and Copy
             textarea.select();
             document.execCommand('copy');
-            
-            // Clean up
             document.body.removeChild(textarea);
-
             showToast();
         }
 
         function showToast() {
             const toast = document.getElementById('toast');
-            toast.classList.remove('opacity-0', 'translate-y-10');
-            
+            toast.classList.remove('opacity-0', '-translate-y-10');
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-10');
-            }, 3000);
+                toast.classList.add('opacity-0', '-translate-y-10');
+            }, 2500);
         }
     </script>
 </body>
